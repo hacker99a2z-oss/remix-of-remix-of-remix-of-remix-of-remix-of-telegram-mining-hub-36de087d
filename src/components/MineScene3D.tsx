@@ -6,18 +6,19 @@ import mapImage from "@/assets/mining-map-clean-reference.png.asset.json";
 
 // Animates the picture itself: every surface samples the native map pixels, so the
 // machine, fan, pipes, pump and pond look exactly like the art, only alive.
-export const SCENE_BOX = { left: 40, top: 170, width: 540, height: 700 };
+// Starts well above the chimney so rising smoke fades out before it reaches the canvas edge.
+export const SCENE_BOX = { left: 40, top: 30, width: 540, height: 840 };
 const MAP = { w: 1231, h: 1277 };
 const CX = SCENE_BOX.left + SCENE_BOX.width / 2, CY = SCENE_BOX.top + SCENE_BOX.height / 2;
 const sx = (px: number) => px - CX, sy = (py: number) => -(py - CY);
 
 // Measured on the map art (native px).
 const FAN = { cx: 235, cy: 229, rx: 30, ry: 21 };
-const CHIMNEY = { x: 297, y: 229 };
+const CHIMNEY = { x: 325, y: 237 };
 const POND = { left: 160, top: 455, right: 500, bottom: 700 };
 // Water path: pond -> pump -> machine.
 const PIPE_PATH: [number, number][] = [[335, 500], [335, 455], [335, 420], [335, 395], [340, 382], [370, 380], [420, 380], [470, 380], [490, 378], [496, 360], [494, 330], [493, 300], [488, 280], [475, 268], [450, 265], [410, 265], [370, 265], [340, 265], [328, 265]];
-const MACHINE_HIT = { left: 150, top: 200, right: 334, bottom: 399 };
+const MACHINE_HIT = { left: 205, top: 222, right: 348, bottom: 402 };
 const PUMP_HIT = { left: 365, top: 295, right: 500, bottom: 445 };
 const FAN_MAX = 16, FAN_EASE = 1.4;
 
@@ -91,7 +92,9 @@ function PipeFlow({ on }: { on: boolean }) {
 }
 
 function Smoke({ on }: { on: boolean }) {
-  const N = 28;
+  // Many small puffs leave the pipe close together, swell as they climb and thin out to nothing.
+  // Switching off only stops new puffs: the ones already in the air finish their climb.
+  const N = 48;
   const tex = useMemo(() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!;
     const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, "rgba(240,240,240,1)"); r.addColorStop(.55, "rgba(215,215,215,.55)"); r.addColorStop(1, "rgba(215,215,215,0)");
     g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }, []);
@@ -99,12 +102,12 @@ function Smoke({ on }: { on: boolean }) {
   const refs = useRef<(THREE.Sprite | null)[]>([]), acc = useRef(0);
   useFrame((_, d) => {
     const dt = Math.min(d, .05); acc.current += dt;
-    if (on && acc.current > .12) { acc.current = 0; const p = parts.find(q => q.life >= 1); if (p) { p.life = 0; p.dx = (Math.random() - .5) * 8; p.spin = Math.random() * 6; } }
+    if (on && acc.current > .08) { acc.current = 0; const p = parts.find(q => q.life >= 1); if (p) { p.life = 0; p.dx = (Math.random() - .5) * 6; p.spin = Math.random() * 6; } }
     parts.forEach((p, i) => { const s = refs.current[i]; if (!s) return;
-      if (p.life < 1) p.life = Math.min(1, p.life + dt / 3.4); const l = p.life; s.visible = l < 1;
-      s.position.set(sx(CHIMNEY.x) + p.dx * (1 + l * 4) + l * 15, sy(CHIMNEY.y) + l * 220, 3);
-      const sc = 14 + l * 110; s.scale.set(sc, sc, 1);
-      const m = s.material as THREE.SpriteMaterial; m.opacity = Math.min(1, l * 8) * (1 - l) * .9; m.rotation = p.spin + l; });
+      if (p.life < 1) p.life = Math.min(1, p.life + dt / 3.7); const l = p.life; s.visible = l < 1;
+      s.position.set(sx(CHIMNEY.x) + p.dx * (.6 + l * 5) + l * 12, sy(CHIMNEY.y) + Math.pow(l, .85) * 175, 3);
+      const sc = 9 + l * l * 35 + l * 62; s.scale.set(sc, sc, 1);
+      const m = s.material as THREE.SpriteMaterial; m.opacity = Math.min(1, l * 12) * Math.pow(1 - l, 1.3) * .9; m.rotation = p.spin + l; });
   });
   return <>{parts.map((_, i) => <sprite key={i} ref={el => { refs.current[i] = el; }} visible={false}><spriteMaterial map={tex} transparent depthWrite={false} /></sprite>)}</>;
 }

@@ -28,10 +28,14 @@ export type AttendantSpec = {
   /** True for the full-body working pose (bent elbows, knees and back) instead of arms only. */
   natural: boolean;
 };
-type Props = { runtime: RefObject<MiningRuntime>; spec: AttendantSpec };
+type Props = {
+  runtime: RefObject<MiningRuntime>; spec: AttendantSpec;
+  /** Advances this attendant's sim; run just before the pose is drawn so hands and handle share one frame. */
+  step?: ((delta: number) => void) | undefined;
+};
 type ModelProps = Props & { wrapper: RefObject<HTMLDivElement | null> };
 
-function AttendantModel({ runtime, wrapper, spec }: ModelProps) {
+function AttendantModel({ runtime, wrapper, spec, step }: ModelProps) {
   const root = useRef<Group>(null);
   const { scene, animations } = useGLTF(spec.model);
   const model = useMemo(() => SkeletonUtils.clone(scene), [scene]);
@@ -77,6 +81,7 @@ function AttendantModel({ runtime, wrapper, spec }: ModelProps) {
   useFrame((_, delta) => {
     const group = root.current, element = wrapper.current;
     if (!group || !element) return;
+    step?.(delta);
     const s = spec.state(runtime.current);
     const walking = s.phase === 'walking' || s.phase === 'stepping' || s.phase === 'returning' || (spec.walksWhilePushing && s.phase === 'pushing');
     const next = actions[walking ? 'Walk' : 'Idle'];
@@ -161,7 +166,7 @@ function AttendantModel({ runtime, wrapper, spec }: ModelProps) {
 }
 
 /** `badge` rides above the character's head, inside the same moving box. */
-export function LeverAttendant({ runtime, spec, badge }: Props & { badge?: ReactNode }) {
+export function LeverAttendant({ runtime, spec, badge, step }: Props & { badge?: ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const half = SIZE / 2 / PPU;
   return <div ref={wrapper} className="player-character" aria-label={spec.label} data-testid={spec.testId}
@@ -173,7 +178,7 @@ export function LeverAttendant({ runtime, spec, badge }: Props & { badge?: React
       <directionalLight position={[-3, 7, 5]} intensity={2.3} color="#fff1cf" castShadow shadow-mapSize={[512, 512]} />
       <Environment resolution={64}><Lightformer intensity={1.5} position={[0, 5, 0]} scale={[8, 8, 1]} /><Lightformer intensity={.7} color="#a9d7ee" position={[-4, 2, 2]} rotation-y={Math.PI / 2} scale={[5, 3, 1]} /></Environment>
       <mesh rotation-x={-Math.PI / 2} position={[0, -.01, 0]} receiveShadow><planeGeometry args={[3, 3]} /><shadowMaterial transparent opacity={.28} /></mesh>
-      <Suspense fallback={null}><AttendantModel runtime={runtime} wrapper={wrapper} spec={spec} /></Suspense>
+      <Suspense fallback={null}><AttendantModel runtime={runtime} wrapper={wrapper} spec={spec} step={step} /></Suspense>
     </Canvas>
     {badge}
   </div>;

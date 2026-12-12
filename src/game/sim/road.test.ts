@@ -3,7 +3,6 @@ import rows from './road-mask.json';
 import clearingRows from './clearing-mask.json';
 import { isOnRoad, moveOnRoad } from './road';
 import { createPlayer, stepPlayer } from './player';
-import { MINER_HOME } from './miner';
 import { KEEPER_HOME } from './keeper';
 
 describe('map dirt-road boundaries', () => {
@@ -70,7 +69,6 @@ describe('map dirt-road boundaries', () => {
     for (let i = 0; i < 300; i++) stepPlayer(player, { x: 0, y: -1 }, .05);
     expect(player.y).toBeCloseTo(540.501, 3);
     expect(isOnRoad(260, 540)).toBe(false);
-    expect(Math.hypot(player.x - MINER_HOME.x, player.y - MINER_HOME.y)).toBeLessThan(52);
   });
   it('stops the water branch at the keeper, not behind him toward the pump', () => {
     const player = { ...createPlayer(), x: 664, y: 670 };

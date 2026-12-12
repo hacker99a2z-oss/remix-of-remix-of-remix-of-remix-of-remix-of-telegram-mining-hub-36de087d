@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMiner, leverKnob, MINER_HOME, MINER_STAND, STEP_DEPTH, stepMiner } from './miner';
+import { createMiner, leverKnob, LEVER_PIVOT, MINER_HOME, MINER_STAND, STEP_DEPTH, stepMiner } from './miner';
 
 const KNOB_TRAVEL = leverKnob(1).x - leverKnob(0).x;
 
@@ -16,6 +16,9 @@ function visit(s: ReturnType<typeof createMiner>, on: boolean) {
 }
 
 describe('mining attendant', () => {
+  it('has OFF on the left of the handle and ON on the right', () => {
+    expect(leverKnob(0).x).toBeLessThan(LEVER_PIVOT.x); expect(leverKnob(1).x).toBeGreaterThan(LEVER_PIVOT.x);
+  });
   it('stays beside the tree while no plan asks for the machine', () => {
     const s = createMiner();
     for (let i = 0; i < 600; i++) stepMiner(s, false, false, 1 / 60);

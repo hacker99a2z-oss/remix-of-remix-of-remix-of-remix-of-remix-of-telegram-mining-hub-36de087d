@@ -452,3 +452,30 @@
 .map-spot-popup[data-side="right"] .map-spot-popup-card::after { left: -8px; bottom: calc(50% - 6px); margin-left: 0; border-right: 0; border-left: 2px solid var(--spot-green); }
 @keyframes spot-popup-in { from { transform: scale(.4) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .map-spot-pulse, .map-spot-fill, .map-spot-popup-card { animation: none; } }
+
+/* Mining machine front panel: handle, OFF / ON signs and their lamps (world px, under the miner). */
+:root, .dark {
+  --machine-off: oklch(.66 .26 27);
+  --machine-off-dim: oklch(.36 .09 27);
+  --machine-on: oklch(.86 .27 145);
+  --machine-on-dim: oklch(.36 .08 145);
+  --machine-sign-bg: oklch(.2 .02 250 / .88);
+  --machine-steel: linear-gradient(90deg, oklch(.5 0 0), oklch(.95 0 0), oklch(.55 0 0));
+  --machine-knob: radial-gradient(circle at 35% 30%, oklch(.85 .1 20), oklch(.58 .24 27) 45%, oklch(.32 .13 27));
+}
+.machine-controller { position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none; }
+.machine-sign { position: absolute; transform: translate(-50%, -50%); padding: 0 2.5px; border-radius: 3px; background: var(--machine-sign-bg); font-size: 8px; line-height: 11px; font-weight: 900; letter-spacing: .3px; transition: color .35s, text-shadow .35s, box-shadow .35s; }
+.machine-sign[data-kind="off"] { color: var(--machine-off-dim); }
+.machine-sign[data-kind="on"] { color: var(--machine-on-dim); }
+.machine-sign[data-kind="off"][data-lit="true"] { color: var(--machine-off); text-shadow: 0 0 4px var(--machine-off), 0 0 8px var(--machine-off); box-shadow: 0 0 7px var(--machine-off); }
+.machine-sign[data-kind="on"][data-lit="true"] { color: var(--machine-on); text-shadow: 0 0 4px var(--machine-on), 0 0 8px var(--machine-on); box-shadow: 0 0 7px var(--machine-on); }
+.machine-lamp { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 1px solid oklch(.2 .02 250); transition: background-color .35s, box-shadow .35s; }
+.machine-lamp[data-kind="off"] { background: var(--machine-off-dim); }
+.machine-lamp[data-kind="on"] { background: var(--machine-on-dim); }
+.machine-lamp[data-kind="off"][data-lit="true"] { background: var(--machine-off); box-shadow: 0 0 6px 2px var(--machine-off); }
+.machine-lamp[data-kind="on"][data-lit="true"] { background: var(--machine-on); box-shadow: 0 0 6px 2px var(--machine-on); }
+.machine-lever { position: absolute; width: 0; height: 0; }
+.machine-lever-arm { position: absolute; left: 0; bottom: 0; width: 12px; transform-origin: 50% 100%; transition: transform .3s ease-out; }
+.machine-lever-rod { position: absolute; left: 50%; bottom: 0; top: 5px; width: 4px; margin-left: -2px; border-radius: 9999px; background: var(--machine-steel); box-shadow: 0 1px 2px oklch(0 0 0 / .5); }
+.machine-lever-knob { position: absolute; left: 50%; top: 0; transform: translateX(-50%); border-radius: 50%; background: var(--machine-knob); box-shadow: 0 2px 3px oklch(0 0 0 / .5); }
+.machine-lever-base { position: absolute; left: -8px; top: -4px; width: 16px; height: 8px; border-radius: 9999px; background: radial-gradient(oklch(.9 0 0), oklch(.42 0 0)); box-shadow: 0 1px 2px oklch(0 0 0 / .5); }

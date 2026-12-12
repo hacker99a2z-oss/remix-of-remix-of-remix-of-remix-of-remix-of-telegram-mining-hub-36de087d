@@ -1,12 +1,15 @@
 import { VIEW_ELEVATION } from './player';
 
-export const MINER_HOME = { x: 285, y: 541 };
-// Lever pivot and knob radius exactly as MachineDrumLever draws them.
-export const LEVER_PIVOT = { x: 336, y: 428 };
-export const LEVER_RADIUS = 44;
+// Where the miner waits: the spot the owner circled on the road edge in front of the machine.
+export const MINER_HOME = { x: 196, y: 432 };
+// Lever pivot, knob radius and swing (degrees each side) exactly as MachineController draws them
+// on the machine's front panel in the map picture.
+export const LEVER_PIVOT = { x: 263, y: 357 };
+export const LEVER_RADIUS = 26;
+export const LEVER_SWING = 30;
 // Feet positions on the yellow base plate: left of the lever to push it ON,
 // right of it (the opposite side) to push it OFF.
-export const MINER_STAND = { on: { x: 293, y: 448 }, off: { x: 379, y: 448 } };
+export const MINER_STAND = { on: { x: 232, y: 400 }, off: { x: 294, y: 400 } };
 // Ground in front of the plate, where the miner steps up from.
 export const STEP_DEPTH = 24;
 export const STEP_LIFT = 7;
@@ -108,6 +111,6 @@ export function stepMiner(s: MinerState, want: boolean, on: boolean, delta: numb
 
 /** Map-space centre of the red knob for lever progress 0 (OFF) to 1 (ON). */
 export function leverKnob(progress: number) {
-  const angle = (-35 + 70 * progress) * Math.PI / 180;
+  const angle = (-LEVER_SWING + 2 * LEVER_SWING * progress) * Math.PI / 180;
   return { x: LEVER_PIVOT.x + Math.sin(angle) * LEVER_RADIUS, y: LEVER_PIVOT.y - Math.cos(angle) * LEVER_RADIUS };
 }

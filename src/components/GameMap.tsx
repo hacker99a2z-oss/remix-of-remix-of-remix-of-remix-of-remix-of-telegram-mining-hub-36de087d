@@ -27,6 +27,9 @@ import { browseMapScale, centerMapOn, followMapPlayer } from '@/game/map-view';
 import { loadPlans, plans } from '@/game/plans';
 import { lazy, Suspense } from 'react';
 const MineScene3D = lazy(() => import('./MineScene3D'));
+const MiningCrew = lazy(() => import('./MiningAttendant').then(m => ({ default: m.MiningAttendant })));
+import { MachineFan } from './MachineFan';
+import { MachineController } from './MachineController';
 
 // Map world size in px; the map is shown at one fixed scale, a little larger than the screen.
 const WORLD_WIDTH = WORLD.width;
@@ -58,6 +61,8 @@ export function GameMap() {
     if (!drivingRef.current) { const c = carRef.current; const api = zoomRef.current; if (api) { const v = viewRef.current!; void api.setTransform(v.clientWidth / 2 - c.x, v.clientHeight / 2 - c.y, api.state.scale, 0); } } playerInput.current = { x: 0, y: 0 }; pedal.current = 0; setDriving(drivingRef.current); };
   const [miningOn, setMiningOn] = useState(false);
   const changeMining = useCallback((on: boolean) => { runtime.current.on = on; setMiningOn(on); }, []);
+  // A tap on the machine only asks: the miner walks over and the machine changes when he has pushed the handle.
+  const requestMining = useCallback(() => { runtime.current.wantMining = !runtime.current.wantMining; }, []);
   // The green road spot the character is standing on; its popup shows only then.
   const [spot, setSpot] = useState<SpotId | null>(null);
   const [waterOn, setWaterOn] = useState(false);
@@ -159,7 +164,10 @@ export function GameMap() {
           height={MAP_ART.height}
         />
         <MapWidthRuler width={WORLD_WIDTH} y={WORLD_HEIGHT / 2} />
-        <Suspense fallback={null}><MineScene3D miningOn={miningOn} waterOn={waterOn} onMining={changeMining} onWater={changeWater} /></Suspense>
+        <MachineFan on={miningOn} />
+        <MachineController on={miningOn} runtime={runtime} />
+        <Suspense fallback={null}><MineScene3D miningOn={miningOn} waterOn={waterOn} onMining={requestMining} onWater={changeWater} /></Suspense>
+        <Suspense fallback={null}><MiningCrew runtime={runtime} onMiningChange={changeMining} /></Suspense>
       </div>
       </TransformComponent>
       </TransformWrapper>
