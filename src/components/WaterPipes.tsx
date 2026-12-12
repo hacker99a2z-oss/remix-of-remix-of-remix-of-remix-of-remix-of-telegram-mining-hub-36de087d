@@ -5,8 +5,8 @@ import { createPipeFill, stepPipeFill } from "@/game/sim/pipe-fill";
 
 // World px of the pipe patch cut from the map picture, and the pipe's centreline:
 // pond -> water machine -> mining machine.
-const BOX = { left: 340, top: 255, width: 220, height: 245 };
-const PATH = "M360 523 L360 438 Q360 398 393 398 L505 398 Q533 398 533 372 L533 325 Q533 280 483 280 L347 280";
+const BOX = { left: 335, top: 250, width: 235, height: 285 };
+const PATH = "M360 527 L360 438 Q360 398 393 398 L505 398 Q533 398 533 372 L533 325 Q533 280 483 280 L344 280";
 
 /**
  * The see-through pipe. Empty it shows the ground behind the glass; while the water
