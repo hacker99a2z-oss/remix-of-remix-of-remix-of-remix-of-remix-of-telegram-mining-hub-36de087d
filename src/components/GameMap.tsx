@@ -30,6 +30,9 @@ const MineScene3D = lazy(() => import('./MineScene3D'));
 const MiningCrew = lazy(() => import('./MiningAttendant').then(m => ({ default: m.MiningAttendant })));
 import { MachineFan } from './MachineFan';
 import { MachineController } from './MachineController';
+import { WaterController } from './WaterController';
+import { WaterPipes } from './WaterPipes';
+const WaterCrew = lazy(() => import('./WaterKeeper').then(m => ({ default: m.WaterKeeper })));
 
 // Map world size in px; the map is shown at one fixed scale, a little larger than the screen.
 const WORLD_WIDTH = WORLD.width;
@@ -67,6 +70,8 @@ export function GameMap() {
   const [spot, setSpot] = useState<SpotId | null>(null);
   const [waterOn, setWaterOn] = useState(false);
   const changeWater = useCallback((on: boolean) => { runtime.current.waterOn = on; setWaterOn(on); }, []);
+  // Same rule as the mining machine: a tap only asks, the keeper walks over and moves the handle.
+  const requestWater = useCallback(() => { runtime.current.wantWater = !runtime.current.wantWater; }, []);
 
   // Bought plans run on the wall clock, so time spent on another tab or page still counts.
   useEffect(() => {
@@ -166,8 +171,11 @@ export function GameMap() {
         <MapWidthRuler width={WORLD_WIDTH} y={WORLD_HEIGHT / 2} />
         <MachineFan on={miningOn} />
         <MachineController on={miningOn} runtime={runtime} />
-        <Suspense fallback={null}><MineScene3D miningOn={miningOn} waterOn={waterOn} onMining={requestMining} onWater={changeWater} /></Suspense>
+        <WaterPipes on={waterOn} />
+        <WaterController on={waterOn} runtime={runtime} />
+        <Suspense fallback={null}><MineScene3D miningOn={miningOn} waterOn={waterOn} onMining={requestMining} onWater={requestWater} /></Suspense>
         <Suspense fallback={null}><MiningCrew runtime={runtime} onMiningChange={changeMining} /></Suspense>
+        <Suspense fallback={null}><WaterCrew runtime={runtime} onWaterChange={changeWater} /></Suspense>
       </div>
       </TransformComponent>
       </TransformWrapper>

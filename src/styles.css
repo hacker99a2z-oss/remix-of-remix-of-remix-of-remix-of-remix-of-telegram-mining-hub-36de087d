@@ -479,3 +479,14 @@
 .machine-lever-rod { position: absolute; left: 50%; bottom: 0; top: 5px; width: 4px; margin-left: -2px; border-radius: 9999px; background: var(--machine-steel); box-shadow: 0 1px 2px oklch(0 0 0 / .5); }
 .machine-lever-knob { position: absolute; left: 50%; top: 0; transform: translateX(-50%); border-radius: 50%; background: var(--machine-knob); box-shadow: 0 2px 3px oklch(0 0 0 / .5); }
 .machine-lever-base { position: absolute; left: -8px; top: -4px; width: 16px; height: 8px; border-radius: 9999px; background: radial-gradient(oklch(.9 0 0), oklch(.42 0 0)); box-shadow: 0 1px 2px oklch(0 0 0 / .5); }
+
+/* See-through water pipe: glass patch, masked water, gloss on top. */
+.water-pipes { position: absolute; z-index: 5; pointer-events: none; }
+.water-pipes > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.water-pipes-body { fill: none; stroke: var(--water-deep); stroke-width: 46; opacity: .86; }
+.water-pipes-current { fill: none; stroke: var(--water-bright); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 16 36; opacity: .45; animation: pipe-water-run 1.3s linear infinite; }
+.water-pipes-bubbles { fill: none; stroke: var(--water-foam); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 19 2 30; opacity: .9; animation: pipe-water-run 1.3s linear infinite; }
+@keyframes pipe-water-run { to { stroke-dashoffset: -52; } }
+.water-slot { position: absolute; width: 16px; margin-left: -8px; border-radius: 8px; border: 1px solid oklch(.2 .02 250); background: linear-gradient(oklch(.38 .09 150), oklch(.24 .05 150)); box-shadow: inset 0 1px 3px oklch(0 0 0 / .6); }
+.water-knob { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--machine-knob); box-shadow: 0 2px 3px oklch(0 0 0 / .5), inset 0 1px 1px oklch(1 0 0 / .5); transition: transform .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .water-pipes-current, .water-pipes-bubbles { animation: none; } }

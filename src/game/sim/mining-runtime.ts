@@ -10,8 +10,10 @@ export type MiningRuntime = {
   drawLever?: () => void;
   /** The water keeper beside the pump, the pump's ON state and its handle redraw, stepped by the same stepper. */
   keeper: KeeperState; waterOn: boolean; drawWaterLever?: () => void;
+  /** What the owner last asked for by tapping the water machine; the keeper walks over whenever it differs from `waterOn`. */
+  wantWater: boolean;
 };
-export const createMiningRuntime = (): MiningRuntime => ({ player: createPlayer(), miner: createMiner(), on: false, wantMining: false, keeper: createKeeper(), waterOn: false });
+export const createMiningRuntime = (): MiningRuntime => ({ player: createPlayer(), miner: createMiner(), on: false, wantMining: false, keeper: createKeeper(), waterOn: false, wantWater: false });
 
 export type MiningDebug = {
   readonly state: MiningRuntime;

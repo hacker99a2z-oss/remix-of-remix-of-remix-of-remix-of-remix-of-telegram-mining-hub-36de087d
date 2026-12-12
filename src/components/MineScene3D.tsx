@@ -16,10 +16,8 @@ const sx = (px: number) => px - CX, sy = (py: number) => -(py - CY);
 const FAN = { cx: 235, cy: 229, rx: 30, ry: 21 };
 const CHIMNEY = { x: 325, y: 237 };
 const POND = { left: 160, top: 455, right: 500, bottom: 700 };
-// Water path: pond -> pump -> machine.
-const PIPE_PATH: [number, number][] = [[335, 500], [335, 455], [335, 420], [335, 395], [340, 382], [370, 380], [420, 380], [470, 380], [490, 378], [496, 360], [494, 330], [493, 300], [488, 280], [475, 268], [450, 265], [410, 265], [370, 265], [340, 265], [328, 265]];
 const MACHINE_HIT = { left: 205, top: 222, right: 348, bottom: 402 };
-const PUMP_HIT = { left: 365, top: 295, right: 500, bottom: 445 };
+const PUMP_HIT = { left: 390, top: 315, right: 525, bottom: 468 };
 const FAN_MAX = 16, FAN_EASE = 1.4;
 
 type Props = { miningOn: boolean; waterOn: boolean; onMining: (on: boolean) => void; onWater: (on: boolean) => void };
@@ -76,21 +74,6 @@ function Pond({ on, map }: { on: boolean; map: THREE.Texture }) {
     onFrame={(u, dt) => { u['t']!.value += dt; u['flow']!.value += ((on ? 1 : 0) - u['flow']!.value) * (1 - Math.exp(-2 * dt)); }} />;
 }
 
-function PipeFlow({ on }: { on: boolean }) {
-  const curve = useMemo(() => new THREE.CatmullRomCurve3(PIPE_PATH.map(([x, y]) => new THREE.Vector3(sx(x), sy(y), 1)), false, "centripetal"), []);
-  const len = curve.getLength();
-  const tex = useMemo(() => {
-    const c = document.createElement("canvas"); c.width = 128; c.height = 8; const g = c.getContext("2d")!;
-    const gr = g.createLinearGradient(0, 0, 128, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.45, "rgba(210,245,255,.9)"); gr.addColorStop(.6, "rgba(255,255,255,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, 128, 8);
-    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(len / 45, 1); return t;
-  }, [len]);
-  const mat = useRef<THREE.MeshBasicMaterial>(null), level = useRef(0);
-  useFrame((_, d) => { const dt = Math.min(d, .05); level.current += ((on ? 1 : 0) - level.current) * (1 - Math.exp(-3 * dt)); tex.offset.x -= dt * 1.8;
-    if (mat.current) { mat.current.opacity = level.current * .75; mat.current.visible = level.current > .02; } });
-  return <mesh><tubeGeometry args={[curve, 120, 5, 8, false]} /><meshBasicMaterial ref={mat} map={tex} transparent blending={THREE.AdditiveBlending} depthWrite={false} opacity={0} /></mesh>;
-}
-
 function Smoke({ on }: { on: boolean }) {
   // Many small puffs leave the pipe close together, swell as they climb and thin out to nothing.
   // Switching off only stops new puffs: the ones already in the air finish their climb.
@@ -129,7 +112,6 @@ function MapArt(p: Props) {
 function Scene(p: Props) {
   return <>
     {SHOW_MAP_ART && <MapArt {...p} />}
-    <PipeFlow on={p.waterOn} />
     <Smoke on={p.miningOn} />
   </>;
 }

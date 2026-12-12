@@ -3,10 +3,11 @@ import { face, smooth, transition, walk, type MinerState } from './miner';
 // The water keeper shares the miner's phases and state shape, with his own
 // places and a handle that travels straight up (ON) and down (OFF).
 export type KeeperState = MinerState;
-export const KEEPER_HOME = { x: 664, y: 648 };
+// Where the keeper waits: the spot the owner circled on the dirt road in front of the water machine.
+export const KEEPER_HOME = { x: 483, y: 512 };
 // Feet on the stone slab under the water machine, just left of its handle so
 // the handle stays visible beside him while he works it.
-export const KEEPER_STAND = { x: 600, y: 590 };
+export const KEEPER_STAND = { x: 442, y: 470 };
 // Turned toward the handle: into the screen and to his right.
 export const KEEPER_FACING = Math.PI * .7;
 export const KEEPER_STEP_DEPTH = 20;
@@ -14,8 +15,8 @@ export const KEEPER_STEP_LIFT = 7;
 export const KEEPER_STEP_SECONDS = .5;
 export const KEEPER_REACH_SECONDS = .7;
 export const KEEPER_PUSH_SECONDS = 1;
-// Knob centre exactly as WaterPumpControl draws it: down is OFF, up is ON.
-export const WATER_KNOB = { x: 617, offY: 556, travel: 26 };
+// Knob centre exactly as WaterController draws it: down is OFF, up is ON.
+export const WATER_KNOB = { x: 459, offY: 437, travel: 22 };
 
 export function createKeeper(): KeeperState {
   return { ...KEEPER_HOME, yaw: 0, phase: 'waiting', elapsed: 0, distance: 0, reach: 0, lever: 0, target: 'on', lift: 0 };
@@ -27,7 +28,7 @@ export function waterKnob(progress: number) {
 }
 
 /**
- * `want` is the state the pump should be in (the boost is started or not).
+ * `want` is the state the owner last asked for by tapping the water machine.
  * Returns the new water state exactly when the keeper finishes moving the
  * handle (true = ON, false = OFF), otherwise null.
  */

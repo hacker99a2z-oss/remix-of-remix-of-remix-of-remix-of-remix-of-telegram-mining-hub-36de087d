@@ -171,7 +171,7 @@ export function LeverAttendant({ runtime, spec, badge, step }: Props & { badge?:
   const half = SIZE / 2 / PPU;
   return <div ref={wrapper} className="player-character" aria-label={spec.label} data-testid={spec.testId}
     style={{ transform: `translate3d(${spec.home.x - SIZE / 2}px, ${spec.home.y - FEET}px, 0)` }}>
-    <Canvas resize={{ offsetSize: true }} orthographic dpr={[1, 1.5]} shadows
+    <Canvas style={{ pointerEvents: 'none' }} resize={{ offsetSize: true }} orthographic dpr={[1, 1.5]} shadows
       camera={{ position: [0, Math.sin(ELEVATION) * 10, Math.cos(ELEVATION) * 10], left: -half, right: half, top: FEET / PPU, bottom: (FEET - SIZE) / PPU, near: .1, far: 50 }}
       gl={{ alpha: true, antialias: true }} onCreated={s => { s.gl.setClearColor(0, 0); s.camera.lookAt(0, 0, 0); }}>
       <hemisphereLight args={['#fff7df', '#536b45', 1.5]} />
